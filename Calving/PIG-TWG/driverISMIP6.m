@@ -44,7 +44,7 @@ UserVar.RunStartYear=UserVar.Assimilation.tEnd ;    % I don't really need this R
 UserVar.RunEndYear=2500;
 
 
-UserVar.Assimilation.is=true;        % This is a flag to do (true) or to bypass (false) the assimilation/relaxation phase done from tStart to tEnd (i.e. here from year 2015 to 2020)
+UserVar.Assimilation.is=false;        % This is a flag to do (true) or to bypass (false) the assimilation/relaxation phase done from tStart to tEnd (i.e. here from year 2015 to 2020)
 % Bypassing (false) the relaxation phase will only work if the assimilation/relaxation has already been performed previously and all the related files exists.
 %
 % To bypass the (transient) initialization phase, set this flag to false.
@@ -64,12 +64,16 @@ InverseRunAtStart=false ;  % This can be set to false, if there is an inverse re
 %
 % Must the true if starting a brand new experiment.
 
-% Example:
-%
-%
-%
 
+UserVar.RestartRunAfterAssimilation=false;  % this controls if the transient forward run, after assimilation period, is a restart run.
+                                            % For example if we want to restart the forward run which previously had ended within
+                                            % the assimilation period, and also not to redo the assimilation period, we set: 
+                                            % UserVar.Assimilation.is=false;  UserVar.RestartRunAfterAssimilation=true;
 
+if UserVar.Assimilation.is &&  UserVar.RestartRunAfterAssimilation
+    fprintf("\n\n\n Here the assimilation phase is enabled and the forward run restart option after the assimilation phase is on. \n  ")
+    fprintf(" This is a bit odd combination because the forward run might start well after the assimilation period and not use its results. \n \n")
+end
 
 if contains(RunString,"-R")  % this is a reversibility experiment
 

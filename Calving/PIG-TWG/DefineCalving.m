@@ -64,7 +64,7 @@ end
 
 %% Define calving rate (if needed)
 
-if  CtrlVar.LevelSetEvolution=="-Prescribed-"
+if  CtrlVar.LevelSetEvolution=="-prescribed-"
 
     c=nan;   % setting the calving rate to nan implies that the level set is not evolved
 

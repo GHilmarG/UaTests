@@ -79,7 +79,9 @@ UserVar.from=from;
 UserVar.to=to;
 
 %% ??km : mesh resolution and input file with initial mesh
-UserVar.MeshResolution=1000*str2double(extractBetween(UserVar.RunType,"-ES","km-"));
+
+UserVar.MeshResolution=1000*str2double(replace(extractBetween(UserVar.RunType,"-ES","km-"),"k","."));
+
 
 UserVar.RunType=replace(UserVar.RunType,"-ES","-") ;
 CtrlVar.MeshSize=UserVar.MeshResolution ;
@@ -111,7 +113,7 @@ end
 
 %% kH  : kH value
 
-CtrlVar.kH=str2double(extractBetween(UserVar.RunType,"-kH","-"))/1000;
+%CtrlVar.kH=str2double(extractBetween(UserVar.RunType,"-kH","-"))/1000;
 
 %% -P- / -C-  : Level set is prescribed as (P) opposed to evolved (C)
 
@@ -291,7 +293,7 @@ if isnan(UserVar.from) || (contains(UserVar.RunType,"-FR") && UserVar.from == Us
         +"-Cs"+num2str(CtrlVar.Inverse.Regularize.logC.gs)...
         +"-Aa"+num2str(CtrlVar.Inverse.Regularize.logAGlen.ga)...
         +"-As"+num2str(CtrlVar.Inverse.Regularize.logAGlen.gs)...
-        +"-"+num2str(UserVar.MeshResolution/1000)+"km";
+        +"-"+replace(num2str(UserVar.MeshResolution/1000)+"km",".","k");
 
     if contains(UserVar.RunType,"-Alim-")
         InvRestartFile=InvRestartFile+"-Alim-";
@@ -357,7 +359,7 @@ elseif from >= UserVar.Assimilation.tEnd  % after assimilation period
 
     if CtrlVar.InverseRun
         fprintf("Inverse run after the assimilation period. \n")
-        error(" something wrong, there should be on inverse run after the end of a assimilation/relaxation period.")
+        error(" something wrong, there should be no inverse run after the end of a assimilation/relaxation period.")
     else
         fprintf("Forward run after the assimilation period. \n")
         InvRestartFile=replaceBetween(InvRestartFile,"FR","-","IR-at"+num2str(UserVar.Assimilation.tEnd)+"-",Boundaries="inclusive");
