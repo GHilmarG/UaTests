@@ -18,7 +18,7 @@
 NewRuns=true ;
 UseDefineRunString=true;  % use DefineRunString.m to define the UserVar.RunString
 
-TimeStep=50;
+TimeStep=5;
 TimeInterval=[0 inf] ;
 xyBoundary=nan;
 
