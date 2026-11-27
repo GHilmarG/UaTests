@@ -10,25 +10,33 @@ function [UserVar,CtrlVar,MeshBoundaryCoordinates]=DefineInitialInputs(UserVar,C
 % 2.5km = 1.16km                     0.821 km
 
 %% Beside DefineInitialInputs.m, when submitting and plotting runs, these are the key files I use:
-% 
+%
 %   DefineRunString.m                 % the RunString variable defines key aspects of the numerical runs/experiments
 %
-%   driverISMIP6.m                    % To run the experiment 
+%   driverISMIP6.m                    % To run the experiment (yes this is an unfortunate name as it has nothing to do with ISMIP)
 %
 %   PlotForwardAssimilation.m         % Produces several plots of outputs over time
 %
-%   driverReadPlotSequenceOfResultFiles2.m   % Creates a plot of elevation changes, sea-level rise, and a longitudinal  profile up Thwaites 
+%   driverReadPlotSequenceOfResultFiles2.m   % Creates a plot of elevation changes, sea-level rise, and a longitudinal  profile up Thwaites
 %
 %   PlotForwardComparision.m           % Compares output of two runs, produces velocity plots and velocity differences and sea-level rise over time
 %
 %   driverCollectDataOverRuns.m
 %
+%
 %%
+%
+% 2026 November: Starting yet again! First thing is to update to reflect changes in Ua
+%
+%
+%%
+
+
 
 if ~isfield(UserVar,"RunType") || isempty(UserVar.RunType)
 
     error(" input needed ")
-    
+
 end
 
 
@@ -38,7 +46,6 @@ UserVar=FileDirectories(UserVar) ;
 
 UserVar.Region="PIG-TWG" ; "PIG" ; % "PIG-TWG" ;
 UserVar.DefineOutputs="-ubvb-LSF-h-dhdt-speed-save-AC-";
-CtrlVar.LimitRangeInUpdateFtimeDerivatives=true ;
 %% Parse UserVar
 
 [CtrlVar,UserVar]=ParseRunTypeString(CtrlVar,UserVar) ;
@@ -47,11 +54,7 @@ CtrlVar.LimitRangeInUpdateFtimeDerivatives=true ;
 
 [CtrlVar,UserVar]=FindAndCreateInterpolants(CtrlVar,UserVar) ;
 
-%% Parallel options
-CtrlVar.Parallel.uvhAssembly.spmd.isOn=false;
-CtrlVar.Parallel.uvAssembly.spmd.isOn=false;
-CtrlVar.Parallel.Distribute=false;
-CtrlVar.Parallel.isTest=false;
+
 %% Data input files
 % This run requires some additional input files. They are too big to be kept on Github so you
 % will have to get those separately.
@@ -89,35 +92,28 @@ end
 % time and TotalTime already extracted from UserVar.RunType
 CtrlVar.DefineOutputsDt=1;
 CtrlVar.dt=1e-3;
-CtrlVar.ATSdtMax=0.1;
-CtrlVar.ATSdtMin=1e-5;
-CtrlVar.ATSTargetIterations=5;
 
 
-
-
-
-CtrlVar.ExplicitEstimationMethod="-no extrapolation-";
 
 %%
 
 
 %%  Level-set parameters
 
-CtrlVar.LevelSetInitialisationInterval=100 ;
-CtrlVar.LevelSetMethodMassBalanceFeedbackCoeffCubic=CtrlVar.ThicknessPenaltyMassBalanceFeedbackCoeffCubic ;
-CtrlVar.LevelSetMethodMassBalanceFeedbackCoeffLin=CtrlVar.ThicknessPenaltyMassBalanceFeedbackCoeffLin ;
-CtrlVar.LevelSetInfoLevel=1 ;
-CtrlVar.LevelSetInitialisationMethod="-geo-" ;
-CtrlVar.LevelSetReinitializePDist=true ;
-CtrlVar.LevelSetFixPointSolverApproach="-PTS-" ;   % pseudo forward stepping
-CtrlVar.LevelSetPseudoFixPointSolverTolerance=100;
-CtrlVar.LevelSetPseudoFixPointSolverMaxIterations=100;
-CtrlVar.DevelopmentVersion=false;
-CtrlVar.LevelSetFABmu.Scale="-u-cl-" ; % "-constant-";
-CtrlVar.LevelSetFABmu.Value=0.1;
-CtrlVar.CalvingLaw.Evaluation="-int-";
-CtrlVar.LevelSetMethodSolveOnAStrip=1;
+% CtrlVar.LevelSetInitialisationInterval=100 ;
+% CtrlVar.LevelSetMethodMassBalanceFeedbackCoeffCubic=CtrlVar.ThicknessPenaltyMassBalanceFeedbackCoeffCubic ;
+% CtrlVar.LevelSetMethodMassBalanceFeedbackCoeffLin=CtrlVar.ThicknessPenaltyMassBalanceFeedbackCoeffLin ;
+% CtrlVar.LevelSetInfoLevel=1 ;
+% CtrlVar.LevelSetInitialisationMethod="-geo-" ;
+% CtrlVar.LevelSetReinitializePDist=true ;
+% CtrlVar.LevelSetFixPointSolverApproach="-PTS-" ;   % pseudo forward stepping
+% CtrlVar.LevelSetPseudoFixPointSolverTolerance=100;
+% CtrlVar.LevelSetPseudoFixPointSolverMaxIterations=100;
+% CtrlVar.DevelopmentVersion=false;
+% CtrlVar.LevelSetFABmu.Scale="-u-cl-" ; % "-constant-";
+% CtrlVar.LevelSetFABmu.Value=0.1;
+% CtrlVar.CalvingLaw.Evaluation="-int-";
+% CtrlVar.LevelSetMethodSolveOnAStrip=1;
 
 
 
@@ -154,17 +150,16 @@ if CtrlVar.InverseRun
 
     CtrlVar.Inverse.Iterations=UserVar.Inverse.Iterations;
 
-    CtrlVar.Inverse.OptimalityTolerance=1e-10;
-    CtrlVar.Inverse.StepTolerance=1e-10;
+
 
     CtrlVar.Inverse.InvertFor="-logA-logC-" ; % {'C','logC','AGlen','logAGlen'}
     CtrlVar.Inverse.Regularize.Field=CtrlVar.Inverse.InvertFor;
-    CtrlVar.Inverse.DataMisfit.GradientCalculation="-adjoint-" ; % "-FixpointC-"; "adjoint";
+
 
     CtrlVar.NameOfFileForSavingSlipperinessEstimate= UserVar.CFile;
     CtrlVar.NameOfFileForSavingAGlenEstimate= UserVar.AFile;
 
-   
+
 
 elseif  CtrlVar.TimeDependentRun
 
@@ -267,13 +262,6 @@ MeshBoundaryCoordinates=CreateMeshBoundaryCoordinatesForPIGandTWG(UserVar,CtrlVa
 
 
 
-%% A C constraints
-if contains(UserVar.RunType,"-Alim-")
-    CtrlVar.AGlenmin=AGlenVersusTemp(-20) ;
-end
-CtrlVar.Cmin=1e-8; % This is based on having done some inversions for C for m=3 where no such constraint was used
-% and finding that only inverted values where
-% velocity data was available, where higher than this.
 
 
 %%
@@ -326,33 +314,29 @@ else
     else
 
         fprintf("The start model time (t=%f)  of this forward run is after the assimilation period (from t=%f to t=%f) \n",CtrlVar.time,UserVar.Assimilation.tStart,UserVar.Assimilation.tEnd)
-        fprintf("This will now be a restart run, provided a restart file is found.\n")
 
-        if isfile(CtrlVar.NameOfRestartFiletoRead)
+        if UserVar.RestartRunAfterAssimilation
+            fprintf("This will now be a restart run, provided a restart file is found.\n")
+
+            if isfile(CtrlVar.NameOfRestartFiletoRead)
 
 
-            CtrlVar.Restart=1;
-            fprintf("Forward restart file found. Starting a restart run. \n")
-            fprintf("Forward restart file to read %s :\n",CtrlVar.NameOfRestartFiletoRead)
+                CtrlVar.Restart=1;
+                fprintf("Forward restart file found. Starting a restart run. \n")
+                fprintf("Forward restart file to read %s :\n",CtrlVar.NameOfRestartFiletoRead)
 
+            else
+                CtrlVar.Restart=0;
+                fprintf("No FORWARD restart file found. Starting a new FORWARD run. \n")
+            end
         else
             CtrlVar.Restart=0;
-            fprintf("No FORWARD restart file found. Starting a new FORWARD run. \n")
+            fprintf("FORWARD restart run option was disabled. Starting a new FORWARD run just after the data asimilation period. \n")
         end
     end
-
-
 end
 
-if ~CtrlVar.InverseRun
-    if contains(UserVar.RunType,"-LSDRlin-")
 
-        CtrlVar.LevelSetDownstream_nGlen=1;
-        eta= 1e12  / (1000*365.25*24*60*60);
-        CtrlVar.LevelSetDownstreamAGlen=1/(2*eta);
-
-    end
-end
 
 if contains(UserVar.RunType,"GenerateMesh")
     CtrlVar.Restart=0;
@@ -364,7 +348,7 @@ else
 end
 
 
-CtrlVar.WriteRestartFileInterval=20;
+CtrlVar.WriteRestartFileInterval=1000;
 
 
 CtrlVar.UpdateBoundaryConditionsAtEachTimeStep=true;
@@ -372,52 +356,31 @@ CtrlVar.UpdateBoundaryConditionsAtEachTimeStep=true;
 %% Thickness Constraints
 CtrlVar.ThickMin=0.2 ;
 CtrlVar.ThicknessConstraints=1;
-CtrlVar.InfoLevelThickMin=1; 
-CtrlVar.ResetThicknessToMinThickness=0;
-CtrlVar.ThicknessConstraintsItMax=5  ; % only update active-set, then move to next time step
+CtrlVar.InfoLevelThickMin=1;
 
-
-if contains(UserVar.RunType,"-uv-h-")
-    CtrlVar.ThicknessConstraintsItMax=2;
-else
-    CtrlVar.ThicknessConstraintsItMax=0;
-end
-CtrlVar.ThicknessPenalty=1;                                         % set to 1 for using thickness penalty term. This creates an
-
-
-CtrlVar.ThicknessPenaltyMassBalanceFeedbackCoeffLin=0;           
-CtrlVar.ThicknessPenaltyMassBalanceFeedbackCoeffQuad=1e5;        
-CtrlVar.ThicknessPenaltyMassBalanceFeedbackCoeffCubic=0;         
-CtrlVar.LevelSetMinIceThickness=CtrlVar.ThickMin;
-
-CtrlVar.LevelSetMethodAutomaticallyApplyMassBalanceFeedback=1;
-% abLSF =LM.* ( a1*(hint-hmin)+a3*(hint-hmin).^3) ;      % The additional mass-balance term applied where the level-set
-% function (phi) is negative, i.e. LM = \phi < 0  ;
-CtrlVar.LevelSetMethodMassBalanceFeedbackCoeffLin=1000; 
-CtrlVar.LevelSetMethodMassBalanceFeedbackCoeffCubic=0;  
 
 
 
 %%
 
 if contains(UserVar.RunType,"-FR")  && contains(UserVar.RunType,"-uv-h-")
-     CtrlVar.InfoLevelNonLinIt=1 ; 
+    CtrlVar.InfoLevelNonLinIt=1 ;
 
 end
 
 % development version?  Using the development version is by default set to true
 % this can be disabled by adding "-DV0-" to the run-string
-if contains(UserVar.RunType,"-DV0-") 
+if contains(UserVar.RunType,"-DV0-")
 
-    CtrlVar.DevelopmentVersion=false; 
+    CtrlVar.DevelopmentVersion=false;
 
 else
 
-    CtrlVar.DevelopmentVersion=true ; % Internal variable, always set to 0 
+    CtrlVar.DevelopmentVersion=true ; % Internal variable, always set to 0
 
 end
 
-if contains(UserVar.RunType,"-TH1-") 
+if contains(UserVar.RunType,"-TH1-")
 
     CtrlVar.theta=1;
 
@@ -428,7 +391,7 @@ else
 end
 
 
-if contains(UserVar.RunType,"-SUPGtaus-") 
+if contains(UserVar.RunType,"-SUPGtaus-")
 
     CtrlVar.theta=1;
 
@@ -438,14 +401,21 @@ else
 
 end
 
-%% rhubarb 
-CtrlVar.ManuallyDeactivateElements=true; % rhubarb
-CtrlVar.IncludeMelangeModelPhysics=true; % rhubarb
-CtrlVar.LocateAndDeleteDetachedIslandsAndRegionsConnectedByOneNodeOnly=true;  % rhubarb
+%%
+CtrlVar.LevelSetMethodAutomaticallyDeactivateElements=0;
 
-CtrlVar.ActiveSet.ExcludeNodesOfBoundaryElements=false;
+CtrlVar.Inverse.MinimisationMethod="-UaOptimisation-HessianVectorBased-"  ;
 
+CtrlVar.PlotWaitBar=false;
 
+%% use pardiso solver and compiled
+CtrlVar.LinearSolver.Type="PARDISO";   % "MATLAB": decomposition/mldivide (UMFPACK), or "PARDISO": Intel oneMKL PARDISO through
+
+CtrlVar.uvMatrixAssembly.CompiledKernel=true;
+CtrlVar.uvhMatrixAssembly.CompiledKernel=true;
+CtrlVar.hMatrixAssembly.CompiledKernel=true;
+CtrlVar.Parallel.uvAssembly.spmd.isOn=false; % the compiled assembly is parallel already
+CtrlVar.Parallel.uvhAssembly.spmd.isOn=false;
 
 end
 

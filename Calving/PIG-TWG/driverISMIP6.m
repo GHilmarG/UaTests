@@ -59,17 +59,21 @@ UserVar.Inverse.Iterations=200;      % This is the number if inversion iteration
 % repeatedly and for a larger number of iterations.)
 
 
-InverseRunAtStart=false ;  % This can be set to false, if there is an inverse restart file available for the VERY FIRST PHASE of the assimilation
+InverseRunAtStart=true ;  % This can be set to false, if there is an inverse restart file available for the VERY FIRST PHASE of the assimilation
 % (Here this is the typical case, i.e. set to false, as long inversion was done initially for the start time=2015).
 %
 % Must the true if starting a brand new experiment.
 
-% Example:
-%
-%
-%
 
+UserVar.RestartRunAfterAssimilation=false;  % this controls if the transient forward run, after assimilation period, is a restart run.
+                                            % For example if we want to restart the forward run which previously had ended within
+                                            % the assimilation period, and also not to redo the assimilation period, we set: 
+                                            % UserVar.Assimilation.is=false;  UserVar.RestartRunAfterAssimilation=true;
 
+if UserVar.Assimilation.is &&  UserVar.RestartRunAfterAssimilation
+    fprintf("\n\n\n Here the assimilation phase is enabled and the forward run restart option after the assimilation phase is on. \n  ")
+    fprintf(" This is a bit odd combination because the forward run might start well after the assimilation period and not use its results. \n \n")
+end
 
 if contains(RunString,"-R")  % this is a reversibility experiment
 
@@ -97,7 +101,7 @@ if UserVar.Assimilation.is
 
         UserVar.RunType="-IR-"+RunString ;
         CtrlVar.Restart=0;  % Here forcing this NOT to be a restart inverse run. I need this if I have changed data sets such as Bedmachine,
-        CtrlVar.Restart=1;  % Only use the inverse restart option if geometry has not been changed
+        %CtrlVar.Restart=1;  % Only use the inverse restart option if geometry has not been changed
         % if this change is not reflected in the name of the restart file
 
         Ua(UserVar,CtrlVar) ;
@@ -127,7 +131,7 @@ if UserVar.Assimilation.is
 
         UserVar.RunType=sprintf("-IR%ito%i-",from,to)+RunString ;
         Ua(UserVar)
-        close all
+       
 
     end
 
