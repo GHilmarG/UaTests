@@ -44,7 +44,7 @@ UserVar.RunStartYear=UserVar.Assimilation.tEnd ;    % I don't really need this R
 UserVar.RunEndYear=2500;
 
 
-UserVar.Assimilation.is=false;        % This is a flag to do (true) or to bypass (false) the assimilation/relaxation phase done from tStart to tEnd (i.e. here from year 2015 to 2020)
+UserVar.Assimilation.is=true;        % This is a flag to do (true) or to bypass (false) the assimilation/relaxation phase done from tStart to tEnd (i.e. here from year 2015 to 2020)
 % Bypassing (false) the relaxation phase will only work if the assimilation/relaxation has already been performed previously and all the related files exists.
 %
 % To bypass the (transient) initialization phase, set this flag to false.
@@ -59,7 +59,7 @@ UserVar.Inverse.Iterations=200;      % This is the number if inversion iteration
 % repeatedly and for a larger number of iterations.)
 
 
-InverseRunAtStart=false ;  % This can be set to false, if there is an inverse restart file available for the VERY FIRST PHASE of the assimilation
+InverseRunAtStart=true ;  % This can be set to false, if there is an inverse restart file available for the VERY FIRST PHASE of the assimilation
 % (Here this is the typical case, i.e. set to false, as long inversion was done initially for the start time=2015).
 %
 % Must the true if starting a brand new experiment.
@@ -101,7 +101,7 @@ if UserVar.Assimilation.is
 
         UserVar.RunType="-IR-"+RunString ;
         CtrlVar.Restart=0;  % Here forcing this NOT to be a restart inverse run. I need this if I have changed data sets such as Bedmachine,
-        CtrlVar.Restart=1;  % Only use the inverse restart option if geometry has not been changed
+        %CtrlVar.Restart=1;  % Only use the inverse restart option if geometry has not been changed
         % if this change is not reflected in the name of the restart file
 
         Ua(UserVar,CtrlVar) ;
@@ -131,7 +131,7 @@ if UserVar.Assimilation.is
 
         UserVar.RunType=sprintf("-IR%ito%i-",from,to)+RunString ;
         Ua(UserVar)
-        close all
+       
 
     end
 
