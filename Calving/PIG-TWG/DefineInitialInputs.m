@@ -106,16 +106,6 @@ CtrlVar.dt=1e-3;
 if CtrlVar.InverseRun
 
 
-
-    % CtrlVar.Inverse.MinimisationMethod="MatlabOptimization-GradientBased";     CtrlVar.Inverse.AdjointGradientPreMultiplier="I"; % {'I','M'}
-    CtrlVar.Inverse.MinimisationMethod="MatlabOptimization-GradientBased";     CtrlVar.Inverse.AdjointGradientPreMultiplier="M"; % {'I','M'}
-
-    if contains(UserVar.RunType,"Inverse-UaOpt")
-        % Testing
-        CtrlVar.Inverse.MinimisationMethod='UaOptimization-Hessian'; % {'MatlabOptimization','UaOptimization'}
-    end
-
-
     UserVar.DefineOutputs="-"; %
 
 
