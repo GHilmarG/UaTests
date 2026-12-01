@@ -336,7 +336,7 @@ else
     end
 end
 
-
+CtrlVar.Inverse.Measurements="-uv-dhdt-"; 
 
 if contains(UserVar.RunType,"GenerateMesh")
     CtrlVar.Restart=0;
@@ -359,47 +359,6 @@ CtrlVar.ThicknessConstraints=1;
 CtrlVar.InfoLevelThickMin=1;
 
 
-
-
-%%
-
-if contains(UserVar.RunType,"-FR")  && contains(UserVar.RunType,"-uv-h-")
-    CtrlVar.InfoLevelNonLinIt=1 ;
-
-end
-
-% development version?  Using the development version is by default set to true
-% this can be disabled by adding "-DV0-" to the run-string
-if contains(UserVar.RunType,"-DV0-")
-
-    CtrlVar.DevelopmentVersion=false;
-
-else
-
-    CtrlVar.DevelopmentVersion=true ; % Internal variable, always set to 0
-
-end
-
-if contains(UserVar.RunType,"-TH1-")
-
-    CtrlVar.theta=1;
-
-else
-
-    CtrlVar.theta=0.5;
-
-end
-
-
-if contains(UserVar.RunType,"-SUPGtaus-")
-
-    CtrlVar.theta=1;
-
-else
-
-    CtrlVar.theta=0.5;
-
-end
 
 %%
 CtrlVar.LevelSetMethodAutomaticallyDeactivateElements=0;
