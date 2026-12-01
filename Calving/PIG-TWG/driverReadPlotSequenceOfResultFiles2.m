@@ -18,7 +18,7 @@
 NewRuns=true ;
 UseDefineRunString=true;  % use DefineRunString.m to define the UserVar.RunString
 
-TimeStep=5;
+TimeStep=25;
 TimeInterval=[0 inf] ;
 xyBoundary=nan;
 
@@ -102,8 +102,6 @@ else
 end
 
 
-CtrlVar.Parallel.uvAssembly.spmd.isOn=false ;
-CtrlVar.Parallel.uvhAssembly.spmd.isOn=false ;
 
 MeltSquareString=extractBetween(UserVar.RunString,"-MS","-",Boundaries="inclusive");
 
