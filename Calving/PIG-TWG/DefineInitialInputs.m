@@ -336,7 +336,14 @@ else
     end
 end
 
-CtrlVar.Inverse.Measurements="-uv-dhdt-"; 
+CtrlVar.Inverse.Measurements="-uv-dhdt-";
+
+if UserVar.InverseRunAtStart  % This is an initial inverse run, done at the beginning of the assimilation period
+
+    CtrlVar.Restart=0;
+
+end
+
 
 if contains(UserVar.RunType,"GenerateMesh")
     CtrlVar.Restart=0;

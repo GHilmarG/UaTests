@@ -44,12 +44,12 @@ Meas.us=double(FuMeas(MUA.coordinates(:,1),MUA.coordinates(:,2)));
 Meas.vs=double(FvMeas(MUA.coordinates(:,1),MUA.coordinates(:,2)));
 Err=double(FerrMeas(MUA.coordinates(:,1),MUA.coordinates(:,2)));
 
-if contains(UserVar.RunType,"-uvdhdt-")
-
+if contains(CtrlVar.Inverse.Measurements,"-dhdt-")
     Meas.dhdt=double(Fdh2000to2018(MUA.coordinates(:,1),MUA.coordinates(:,2)));
     dhdtErr=F.x*0+0.1 ; % setting dhdt errors to 0.1 m/yr
 else
-    dhdtErr=F.x*0+1e10 ; 
+    Meas.dhdt=[]; 
+    dhdtErr=[]; 
 end
 
 
@@ -65,15 +65,19 @@ Meas.us(MissingData)=0 ;  Meas.vs(MissingData)=0 ; Err(MissingData)=1e10;
 io=UaInpoly2([F.x F.y],UserVar.BedMachineBoundary);  % And here I set all errors outside of the Bedmachine boundary to some very large value.
 NodesOutsideBoundary=~io ;
 Meas.us(NodesOutsideBoundary)=0 ;  Meas.vs(NodesOutsideBoundary)=0 ; Err(NodesOutsideBoundary)=1e10;
-Meas.dhdt(NodesOutsideBoundary)=0; dhdtErr(NodesOutsideBoundary)=1e10; 
-dhdtErr(F.GF.node<0.5) =1e10;  % also set errors over floating areas to a high value so that we are effectively not using those meas there
+
+
+if contains(CtrlVar.Inverse.Measurements,"-dhdt-")
+    Meas.dhdt(NodesOutsideBoundary)=0; dhdtErr(NodesOutsideBoundary)=1e10;
+    dhdtErr(F.GF.node<0.5) =1e10;  % also set errors over floating areas to a high value so that we are effectively not using those meas there
+    Meas.dhdtCov=sparse(1:MUA.Nnodes,1:MUA.Nnodes,dhdtErr.^2,MUA.Nnodes,MUA.Nnodes);
+end
 
 % The data errors as specified by these covariance matrices.
 % The data errors are assumed to be uncorrelated, hence we are here using diagonal covariance matrices.
 usError=Err ; vsError=Err ;
 Meas.usCov=sparse(1:MUA.Nnodes,1:MUA.Nnodes,usError.^2,MUA.Nnodes,MUA.Nnodes);
 Meas.vsCov=sparse(1:MUA.Nnodes,1:MUA.Nnodes,vsError.^2,MUA.Nnodes,MUA.Nnodes);
-Meas.dhdtCov=sparse(1:MUA.Nnodes,1:MUA.Nnodes,dhdtErr.^2,MUA.Nnodes,MUA.Nnodes);
 
 
 

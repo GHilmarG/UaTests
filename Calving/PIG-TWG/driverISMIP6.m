@@ -59,7 +59,7 @@ UserVar.Inverse.Iterations=200;      % This is the number if inversion iteration
 % repeatedly and for a larger number of iterations.)
 
 
-InverseRunAtStart=true ;  % This can be set to false, if there is an inverse restart file available for the VERY FIRST PHASE of the assimilation
+UserVar.InverseRunAtStart=true;  % This can be set to false, if there is an inverse restart file available for the VERY FIRST PHASE of the assimilation
 % (Here this is the typical case, i.e. set to false, as long inversion was done initially for the start time=2015).
 %
 % Must the true if starting a brand new experiment.
@@ -78,7 +78,7 @@ end
 if contains(RunString,"-R")  % this is a reversibility experiment
 
     UserVar.Assimilation.is=false;
-    InverseRunAtStart=false  ;
+    UserVar.InverseRunAtStart=false  ;
 end
 
 %% -]
@@ -96,16 +96,14 @@ if UserVar.Assimilation.is
 
     %% 1) Initial inverse run
 
-    if InverseRunAtStart
+    if UserVar.InverseRunAtStart
         %% First INVERSE run,
 
         UserVar.RunType="-IR-"+RunString ;
-        CtrlVar.Restart=0;  % Here forcing this NOT to be a restart inverse run. I need this if I have changed data sets such as Bedmachine,
-        %CtrlVar.Restart=1;  % Only use the inverse restart option if geometry has not been changed
-        % if this change is not reflected in the name of the restart file
 
-        Ua(UserVar,CtrlVar) ;
 
+        Ua(UserVar) ;
+        UserVar.InverseRunAtStart=false; % make sure to switch this off
 
     end
 
