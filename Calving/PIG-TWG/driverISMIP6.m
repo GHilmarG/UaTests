@@ -55,7 +55,7 @@ UserVar.Assimilation.is=true;        % This is a flag to do (true) or to bypass 
 % to true if a restart file is found.
 %
 
-UserVar.Inverse.Iterations=200;      % This is the number if inversion iteration in each re-initialization step. (The very first inversion was done using
+UserVar.Inverse.Iterations=2;      % This is the number if inversion iteration in each re-initialization step. (The very first inversion was done using
 % repeatedly and for a larger number of iterations.)
 
 

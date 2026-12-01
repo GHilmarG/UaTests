@@ -98,22 +98,6 @@ CtrlVar.dt=1e-3;
 %%
 
 
-%%  Level-set parameters
-
-% CtrlVar.LevelSetInitialisationInterval=100 ;
-% CtrlVar.LevelSetMethodMassBalanceFeedbackCoeffCubic=CtrlVar.ThicknessPenaltyMassBalanceFeedbackCoeffCubic ;
-% CtrlVar.LevelSetMethodMassBalanceFeedbackCoeffLin=CtrlVar.ThicknessPenaltyMassBalanceFeedbackCoeffLin ;
-% CtrlVar.LevelSetInfoLevel=1 ;
-% CtrlVar.LevelSetInitialisationMethod="-geo-" ;
-% CtrlVar.LevelSetReinitializePDist=true ;
-% CtrlVar.LevelSetFixPointSolverApproach="-PTS-" ;   % pseudo forward stepping
-% CtrlVar.LevelSetPseudoFixPointSolverTolerance=100;
-% CtrlVar.LevelSetPseudoFixPointSolverMaxIterations=100;
-% CtrlVar.DevelopmentVersion=false;
-% CtrlVar.LevelSetFABmu.Scale="-u-cl-" ; % "-constant-";
-% CtrlVar.LevelSetFABmu.Value=0.1;
-% CtrlVar.CalvingLaw.Evaluation="-int-";
-% CtrlVar.LevelSetMethodSolveOnAStrip=1;
 
 
 
