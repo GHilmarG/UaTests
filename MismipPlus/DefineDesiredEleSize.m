@@ -32,7 +32,7 @@ function [UserVar,RunInfo,F,l,EleSizeDesired,ElementsToBeRefined,ElementsToBeCoa
 % 
 %
 % On input EleSize are desired element sizes at (x,y) as
-% calculated by Úa based on some user-defined criteria.
+% calculated by Ãša based on some user-defined criteria.
 %
 % On output EleSize are user-modified values.
 %
@@ -115,14 +115,19 @@ if F.solution ~= "-uv-" &&  F.solution ~= "-uvh-"
 
 end
 
-R=ElementErrorEstimator(CtrlVar,MUA,F);
+% (30 Nov 2026) R is the ratio of the element error to the permissible element error, for a target relative error of Tolerance in
+% the strain rates (see ElementErrorEstimator.m). R is dimensionless, and R>1 indicates elements to be refined. Previously R was an
+% absolute measure, with Rcrit=10e3.
+Tolerance=0.05;
+[~,Info]=ElementErrorEstimator(CtrlVar,MUA,F,Tolerance=Tolerance);
+R=Info.xi;
  
 UaPlots(CtrlVar,MUA,F,R,PlotUnderMesh=true,FigureTitle="ElementErrorEstimator");
 
 % set(gca,'ColorScale','log') 
 title(sprintf("max(R)=%g",max(R)))
 
-Rcrit=10e3;
+Rcrit=1;
 
 iR=R>Rcrit; 
 
