@@ -43,6 +43,27 @@ UserVar.RunStartYear=UserVar.Assimilation.tEnd ;    % I don't really need this R
 
 UserVar.RunEndYear=2500;
 
+%% Number of relaxation cycles (forward run of 1 year followed by a re-inversion) in the assimilation phase
+%
+% Given in the RunString as "-Cyc<N>-", for example "-Cyc0-" (no relaxation cycles: the forward run starts directly after the
+% initial inversion at t=tStart) or "-Cyc3-". The end of the assimilation phase, and the start of the forward run, are then
+% tEnd=tStart+N. If not given in the RunString, the values set above are used (here tEnd-tStart=5 cycles).
+%
+% (Do not use a tag starting with -R for this, as -R in the RunString indicates a reversibility experiment.)
+%
+CycTok=regexp(RunString,"-Cyc(\d+)-","tokens","once");
+
+if ~isempty(CycTok)
+    UserVar.Assimilation.nCycles=str2double(CycTok{1});
+    UserVar.Assimilation.tEnd=UserVar.Assimilation.tStart+UserVar.Assimilation.nCycles;
+    UserVar.RunStartYear=UserVar.Assimilation.tEnd;
+else
+    UserVar.Assimilation.nCycles=UserVar.Assimilation.tEnd-UserVar.Assimilation.tStart;
+end
+
+fprintf("driverISMIP6: %i relaxation cycles, assimilation phase from t=%g to t=%g, forward run from t=%g to t=%g \n",...
+    UserVar.Assimilation.nCycles,UserVar.Assimilation.tStart,UserVar.Assimilation.tEnd,UserVar.RunStartYear,UserVar.RunEndYear)
+
 
 UserVar.Assimilation.is=true;        % This is a flag to do (true) or to bypass (false) the assimilation/relaxation phase done from tStart to tEnd (i.e. here from year 2015 to 2020)
 % Bypassing (false) the relaxation phase will only work if the assimilation/relaxation has already been performed previously and all the related files exists.
@@ -56,11 +77,11 @@ UserVar.Assimilation.is=true;        % This is a flag to do (true) or to bypass 
 %
 
 UserVar.Inverse.Iterations=200;         % number of inverse iterations in each re-inversion during the assimilation period
-UserVar.Inverse.InitialIterations=1000; % number of inverse iterations in the initial inversion at t=tStart (see UserVar.InitialInversion).
+UserVar.Inverse.InitialIterations=500; % number of inverse iterations in the initial inversion at t=tStart (see UserVar.InitialInversion).
                                         % If not converged, continue in further batches using UserVar.InitialInversion="restart".
 
 
-UserVar.InitialInversion="new";  % How to do the very first inversion at the start of the assimilation period (t=tStart):
+UserVar.InitialInversion="skip";  % How to do the very first inversion at the start of the assimilation period (t=tStart):
 %   "new"     : new inversion, starting from the FA/FC files. Must be used when starting a brand new experiment.
 %   "restart" : continue the initial inversion from its inverse restart file (eg to do further capped batches of iterations).
 %               If no inverse restart file is found, a new inversion is started from the FA/FC files.
