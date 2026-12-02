@@ -184,7 +184,9 @@ RunString="ES2k5km-uvh-Tri3-SlidWeertman-Duvh-MRZERO-P-BCVel-kH10000-TM0k2-Alim-
 RunString="ES10km-uvh-Tri3-SlidWeertman-Duvh-MRZERO-P-BCVel-kH10000-TM0k2-Alim-Clim-Ca1-Cs100000-Aa1-As100000-VelITS120-BM3-SMB_RACHMO2k3_2km-";  % 2500
 
 %% l3 melt
-RunString="ES10km-uvh-Tri3-SlidWeertman-MRl3-P-BCVel-TM0k2-Ca1-Cs100000-Aa1-As100000-VelITS120-BM3-SMB_RACHMO2k3_2km-";  % 2500
 
-
+RunString="ES10km-uvh-Meas-uv-dhdt-Tri3-SlidWeertman-MRl3-IOR-P-BCVel-TM0k2-Ca1-Cs100000-Aa1-As100000-VelITS120-BM3-SMB_RACHMO2k3_2km-";  % 2500
+RunString="ES5km-uvh-Meas-uv-dhdt-Tri3-SlidWeertman-MRl3-IOR-P-BCVel-TM0k2-Ca1-Cs100000-Aa1-As100000-VelITS120-BM3-SMB_RACHMO2k3_2km-";  % 2500
+RunString="ES20km-uvh-Meas-uv-dhdt-Tri3-SlidWeertman-n3-m7-MRl3-IOR-P-BCVel-TM0k2-Ca1-Cs100000-Aa1-As100000-VelITS120-BM3-SMB_RACHMO2k3_2km-" ; 
+RunString="ES10km-uvh-Meas-uv-dhdt-Tri3-SlidWeertman-n3-m7-MRl3-IOR-P-BCVel-TM0k2-Ca1-Cs100000-Aa1-As100000-VelITS120-BM3-SMB_RACHMO2k3_2km-" ; 
 end

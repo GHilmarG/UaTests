@@ -1,42 +1,39 @@
 function [UserVar,AGlen,n]=DefineAGlenDistribution(UserVar,CtrlVar,MUA,F)
 
 
-persistent FA FAFile
+persistent FA FAFile FAFileDate
 
 
 if ~UserVar.AGlen.ReadFromFile
 
 
-    AGlen=AGlenVersusTemp(-10);
-    n=3;
+    n=UserVar.n;  % flow-law exponent, set in ParseRunTypeString.m (default 3)
+    tauRef=100;   % kPa. AGlenVersusTemp gives A for n=3, convert to n using a reference stress: A_n = A_3 tauRef^(3-n)
+    AGlen=AGlenVersusTemp(-10)*tauRef^(3-n);
 
 else
 
-    % is is possible that the FA interpolant is still in memory from a previous
-    % case, but that the name of the FA file has changed
-    if isempty(FA)   || isempty(FAFile)  || (FAFile~=UserVar.FAFile)
+    if ~isfile(UserVar.FAFile)
+        fprintf('DefineAGlenDistribution: file not found, was expecting: %-s \n',UserVar.FAFile)
+        error("DefineAGlenDistribution:FileNotFound","Required input file not found")
+    end
 
+    FileInfo=dir(UserVar.FAFile);
+
+    % Reload if nothing is in memory, if the file name has changed, or if the file has been
+    % overwritten since it was loaded (FindAndCreateInterpolants rewrites FA files under the same name)
+    if isempty(FA) || isempty(FAFile) || FAFile~=UserVar.FAFile || FileInfo.datenum~=FAFileDate
+
+        fprintf('DefineAGlenDistribution: loading file: %-s \n',UserVar.FAFile)
+        load(UserVar.FAFile,'FA')
         FAFile=UserVar.FAFile;
-
-        if isfile(UserVar.FAFile) || isfile(UserVar.FAFile+".mat")
-
-            fprintf('DefineAGlenDistribution: loading file: %-s \n',UserVar.FAFile)
-            load(UserVar.FAFile,'FA')
-            fprintf(' done \n')
-
-        else
-            error("DefineAGlenDistribution:FileNotFound","Required input file not found")
-            %load('AGlen-Estimate.mat','AGlen','xA','yA')
-            %FA=scatteredInterpolant(xA,yA,AGlen);
-            % save(UserVar.FAFile,'FA')
-
-        end
+        FAFileDate=FileInfo.datenum;
 
     end
 
     AGlen=FA(MUA.coordinates(:,1),MUA.coordinates(:,2));
 
-    n=3;
+    n=UserVar.n;
 
 
 

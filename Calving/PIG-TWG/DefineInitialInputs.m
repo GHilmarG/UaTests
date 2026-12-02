@@ -90,7 +90,7 @@ end
 %% Times, time steps, output interval
 
 % time and TotalTime already extracted from UserVar.RunType
-CtrlVar.DefineOutputsDt=1;
+CtrlVar.DefineOutputsDt=10;
 CtrlVar.dt=1e-3;
 
 
@@ -270,7 +270,7 @@ end
 if CtrlVar.InverseRun
 
     if isfile(CtrlVar.Inverse.NameOfRestartInputFile)
-        fprintf("Inverse restart file found. Starting a restart run. \n")
+        fprintf("Inverse restart file found. \n")
         fprintf("Inverse restart file to read: %s \n",CtrlVar.Inverse.NameOfRestartInputFile)
         CtrlVar.Restart=1;
     else
@@ -310,11 +310,48 @@ else
     end
 end
 
-CtrlVar.Inverse.Measurements="-uv-dhdt-";
 
-if UserVar.InverseRunAtStart  % This is an initial inverse run, done at the beginning of the assimilation period
 
-    CtrlVar.Restart=0;
+% The option UserVar.InitialInversion ("new", "restart" or "skip") only applies to the very first inversion at the start of the
+% assimilation period. This inversion is identified by being an inverse run without from/to times in the RunType.
+% All other runs are unaffected, so the option does not need to be reset after the initial inversion.
+
+IsInitialInversion=CtrlVar.InverseRun && isnan(UserVar.from);
+
+if IsInitialInversion
+
+    if ~isfield(UserVar,"InitialInversion")
+        UserVar.InitialInversion="restart";   % restart if an inverse restart file exists, otherwise new
+    end
+
+    switch UserVar.InitialInversion
+
+        case "new"
+
+            CtrlVar.Restart=0;
+            fprintf("Initial inversion: starting a NEW inversion from the FA/FC files (UserVar.InitialInversion=""new""). \n")
+
+        case "restart"
+
+            if CtrlVar.Restart
+                fprintf("Initial inversion: continuing from the inverse restart file (UserVar.InitialInversion=""restart""). \n")
+            else
+                fprintf("Initial inversion: UserVar.InitialInversion=""restart"", but no inverse restart file found. Starting a NEW inversion from the FA/FC files. \n")
+            end
+
+        case "skip"
+
+            error("DefineInitialInputs:InitialInversion","Initial inverse run requested, but UserVar.InitialInversion=""skip"". ")
+
+        otherwise
+
+            error("DefineInitialInputs:InitialInversion","UserVar.InitialInversion must be ""new"", ""restart"" or ""skip"". ")
+
+    end
+
+elseif CtrlVar.InverseRun && CtrlVar.Restart
+
+    fprintf("Starting an inverse restart run. \n")
 
 end
 

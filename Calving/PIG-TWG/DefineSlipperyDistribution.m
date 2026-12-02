@@ -1,11 +1,11 @@
 function [UserVar,C,m,q,muk,V0]=DefineSlipperyDistribution(UserVar,CtrlVar,MUA,F)
 
-persistent FC FCFile
+persistent FC FCFile FCFileDate
 
 
 q=3 ; 
 muk=0.5 ; 
-m=3; 
+m=UserVar.m;  % sliding-law exponent, set in ParseRunTypeString.m (default 3)
 V0=300;
 
 
@@ -53,47 +53,48 @@ if ~UserVar.Slipperiness.ReadFromFile
         C=C0 ; 
     
         otherwise
-            
+
             error(' case not found')
-        
+
     end
-        
-    
+
+
 else
-    
-    % is is possible that the FC interpolant is still in memory from a previous 
-    % case, but that the name of the FC file may have changed
-    if isempty(FC) || isempty(FCFile)  || (FCFile~=UserVar.FCFile)
-        
-        FCFile=UserVar.FCFile; 
 
-        if isfile(UserVar.FCFile)  || isfile(UserVar.FCFile+".mat")
-            fprintf('DefineSlipperyDistribution: loading file: %-s \n',UserVar.FCFile)
-            load(UserVar.FCFile,'FC')
-            fprintf(' done \n')
-        else
-            fprintf('DefineSlipperyDistribution: file not found, was expecting: %-s \n',UserVar.FCFile)
-            error("DefineSlipperyDistribution:FileNotFound","Required input file not found")
-            % create a FC file
-            %load('C-Estimate.mat','C','xC','yC')
-            %FC=scatteredInterpolant(xC,yC,C); 
-           % save(UserVar.CFile,'FC')
-        end
+
+
+    if ~isfile(UserVar.FCFile)
+        fprintf('DefineSlipperyDistribution: file not found, was expecting: %-s \n',UserVar.FCFile)
+        error("DefineSlipperyDistribution:FileNotFound","Required input file not found")
     end
-    
+
+    FileInfo=dir(UserVar.FCFile);
+
+    % Reload if nothing is in memory, if the file name has changed, or if the file has been
+    % overwritten since it was loaded (FindAndCreateInterpolants rewrites FC files under the same name)
+    if isempty(FC) || isempty(FCFile) || FCFile~=UserVar.FCFile || FileInfo.datenum~=FCFileDate
+
+        fprintf('DefineSlipperyDistribution: loading file: %-s \n',UserVar.FCFile)
+        load(UserVar.FCFile,'FC')
+        FCFile=UserVar.FCFile;
+        FCFileDate=FileInfo.datenum;
+
+    end
+
+
     C=FC(MUA.coordinates(:,1),MUA.coordinates(:,2));
-    m=3;
-    
-   % Testing
-   % if contains(UserVar.RunType,"-Clim-")
-   % 
-   %     CminFloating=1e-2; 
-   %     I=F.GF.node<0.5 & C < CminFloating ; 
-   % 
-   %     C(I)=CminFloating;
-   % 
-   % end
+    m=UserVar.m;
+
+    % Testing
+    % if contains(UserVar.RunType,"-Clim-")
+    %
+    %     CminFloating=1e-2;
+    %     I=F.GF.node<0.5 & C < CminFloating ;
+    %
+    %     C(I)=CminFloating;
+    %
+    % end
 
 
-    
+
 end

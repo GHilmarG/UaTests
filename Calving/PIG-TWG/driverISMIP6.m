@@ -55,14 +55,21 @@ UserVar.Assimilation.is=true;        % This is a flag to do (true) or to bypass 
 % to true if a restart file is found.
 %
 
-UserVar.Inverse.Iterations=2;      % This is the number if inversion iteration in each re-initialization step. (The very first inversion was done using
-% repeatedly and for a larger number of iterations.)
+UserVar.Inverse.Iterations=200;         % number of inverse iterations in each re-inversion during the assimilation period
+UserVar.Inverse.InitialIterations=1000; % number of inverse iterations in the initial inversion at t=tStart (see UserVar.InitialInversion).
+                                        % If not converged, continue in further batches using UserVar.InitialInversion="restart".
 
 
-UserVar.InverseRunAtStart=true;  % This can be set to false, if there is an inverse restart file available for the VERY FIRST PHASE of the assimilation
-% (Here this is the typical case, i.e. set to false, as long inversion was done initially for the start time=2015).
-%
-% Must the true if starting a brand new experiment.
+UserVar.InitialInversion="new";  % How to do the very first inversion at the start of the assimilation period (t=tStart):
+%   "new"     : new inversion, starting from the FA/FC files. Must be used when starting a brand new experiment.
+%   "restart" : continue the initial inversion from its inverse restart file (eg to do further capped batches of iterations).
+%               If no inverse restart file is found, a new inversion is started from the FA/FC files.
+%   "skip"    : no initial inversion; the assimilation starts directly with the first forward run, using the existing
+%               initial inverse restart file and/or FA/FC files.
+
+if ~ismember(UserVar.InitialInversion,["new","restart","skip"])
+    error("driverISMIP6:InitialInversion","UserVar.InitialInversion must be ""new"", ""restart"" or ""skip"", not ""%s"". ",UserVar.InitialInversion)
+end
 
 
 UserVar.RestartRunAfterAssimilation=false;  % this controls if the transient forward run, after assimilation period, is a restart run.
@@ -78,7 +85,7 @@ end
 if contains(RunString,"-R")  % this is a reversibility experiment
 
     UserVar.Assimilation.is=false;
-    UserVar.InverseRunAtStart=false  ;
+    UserVar.InitialInversion="skip";
 end
 
 %% -]
@@ -96,14 +103,15 @@ if UserVar.Assimilation.is
 
     %% 1) Initial inverse run
 
-    if UserVar.InverseRunAtStart
-        %% First INVERSE run,
+    if UserVar.InitialInversion~="skip"
+        %% First INVERSE run, using UserVar.Inverse.InitialIterations iterations.
+        % A modified copy of UserVar is used, so that UserVar.Inverse.Iterations for the re-inversions is not changed.
 
-        UserVar.RunType="-IR-"+RunString ;
+        UserVarInitial=UserVar;
+        UserVarInitial.Inverse.Iterations=UserVar.Inverse.InitialIterations;
+        UserVarInitial.RunType="-IR-"+RunString ;
 
-
-        Ua(UserVar) ;
-        UserVar.InverseRunAtStart=false; % make sure to switch this off
+        Ua(UserVarInitial) ;
 
     end
 

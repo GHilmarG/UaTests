@@ -83,8 +83,9 @@ Meas.vsCov=sparse(1:MUA.Nnodes,1:MUA.Nnodes,vsError.^2,MUA.Nnodes,MUA.Nnodes);
 
 %% Define Priors
 
-Priors.AGlen=AGlenVersusTemp(-10);
-Priors.n=F.n; 
+Priors.n=F.n;
+tauRef=100;  % kPa. AGlenVersusTemp gives A for n=3, convert to n using a reference stress: A_n = A_3 tauRef^(3-n)
+Priors.AGlen=AGlenVersusTemp(-10).*tauRef.^(3-F.n);
 
 
 switch CtrlVar.SlidingLaw
