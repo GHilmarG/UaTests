@@ -461,6 +461,19 @@ end
 %% only apply basal melt strictly below/outside of grounding lines over nodes connected to the ocean
 ab(~OceanNodes)=0;
 dabdh(~OceanNodes)=0;
+
+%% No ocean-induced melt near the upstream computational boundaries
+% Along the boundary north of Pine Island and along the west boundary, ice can thin and go afloat because of the
+% boundary conditions and was then melted away. Ocean-induced melt is therefore set to zero within these bands:
+%   north: x < -1700 km (a band about 36 km wide along the boundary at x=-1736 km)
+%   west : within 50 km of the boundary segment from (-1604.4,-725.3) km to (-1012.6,-639.3) km
+% This also removes the melt from the parts of the Dotson/Crosson ice shelves within the west band (accepted).
+% (Frictional melt, aw, below is not affected.)
+NoMeltNorth=F.x<-1700e3;
+NoMeltWest=DistanceToLineSegment2([F.x F.y],[-1604.4e3 -725.3e3],[-1012.6e3 -639.3e3],50e3);
+NoMelt=NoMeltNorth | NoMeltWest;
+ab(NoMelt)=0;
+dabdh(NoMelt)=0;
 %% Basal melting due to frictional heating
 
 
