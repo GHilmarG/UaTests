@@ -382,6 +382,9 @@ CtrlVar.InfoLevelThickMin=1;
 CtrlVar.LevelSetMethodAutomaticallyDeactivateElements=0;
 
 CtrlVar.Inverse.MinimisationMethod="-UaOptimisation-HessianVectorBased-"  ;
+CtrlVar.Inverse.HVP.Type="-full-";  % Full Hessian in the Hessian-vector products, rather than the Gauss-Newton approximation (Ua default).
+                                    % For these runs the Gauss-Newton inversions stall (trust region stuck, rho~0.4-0.6) before
+                                    % converging, whereas with the full Hessian they converge fully (tested Dec 2026, 10 km, m=3 and m=7).
 
 CtrlVar.PlotWaitBar=false;
 
