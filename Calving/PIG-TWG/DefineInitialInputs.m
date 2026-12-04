@@ -23,6 +23,7 @@ function [UserVar,CtrlVar,MeshBoundaryCoordinates]=DefineInitialInputs(UserVar,C
 %
 %   driverCollectDataOverRuns.m
 %
+% Note: Do the runs on the office machine! The output files are kept locally on driver D:\Runs\Calving\PIG-TWG
 %
 %%
 %
@@ -385,6 +386,11 @@ CtrlVar.Inverse.MinimisationMethod="-UaOptimisation-HessianVectorBased-"  ;
 CtrlVar.Inverse.HVP.Type="-full-";  % Full Hessian in the Hessian-vector products, rather than the Gauss-Newton approximation (Ua default).
                                     % For these runs the Gauss-Newton inversions stall (trust region stuck, rho~0.4-0.6) before
                                     % converging, whereas with the full Hessian they converge fully (tested Dec 2026, 10 km, m=3 and m=7).
+
+CtrlVar.MassBalanceGeometryFeedback=3;   % mass balance updated in the Newton iterations (with the current thickness), and da/dh included in the Jacobian.
+                                         % Without it (0, the Ua default) the mass balance is evaluated once per time step, on the geometry at
+                                         % the start of the step (explicit in a). Tested Dec 2026: no cost, and with the steep lASE3 melt it avoids
+                                         % failed uvh solves and time-step reductions at dt=2.
 
 CtrlVar.PlotWaitBar=false;
 

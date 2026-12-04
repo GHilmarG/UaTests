@@ -41,7 +41,7 @@ UserVar.RunStartYear=UserVar.Assimilation.tEnd ;    % I don't really need this R
 % and I always must make sure that the RunStartYear
 % is that of the end of the assimilation/period
 
-UserVar.RunEndYear=4000;
+UserVar.RunEndYear=6000;
 
 %% Number of relaxation cycles (forward run of 1 year followed by a re-inversion) in the assimilation phase
 %
@@ -65,7 +65,7 @@ fprintf("driverISMIP6: %i relaxation cycles, assimilation phase from t=%g to t=%
     UserVar.Assimilation.nCycles,UserVar.Assimilation.tStart,UserVar.Assimilation.tEnd,UserVar.RunStartYear,UserVar.RunEndYear)
 
 
-UserVar.Assimilation.is=false;        % This is a flag to do (true) or to bypass (false) the assimilation/relaxation phase done from tStart to tEnd (i.e. here from year 2015 to 2020)
+UserVar.Assimilation.is=true;         % This is a flag to do (true) or to bypass (false) the assimilation/relaxation phase done from tStart to tEnd (i.e. here from year 2015 to 2020)
 % Bypassing (false) the relaxation phase will only work if the assimilation/relaxation has already been performed previously and all the related files exists.
 %
 % To bypass the (transient) initialization phase, set this flag to false.
@@ -81,7 +81,7 @@ UserVar.Inverse.InitialIterations=500; % number of inverse iterations in the ini
                                         % If not converged, continue in further batches using UserVar.InitialInversion="restart".
 
 
-UserVar.InitialInversion="skip";  % How to do the very first inversion at the start of the assimilation period (t=tStart):
+UserVar.InitialInversion="new";   % How to do the very first inversion at the start of the assimilation period (t=tStart):
 %   "new"     : new inversion, starting from the FA/FC files. Must be used when starting a brand new experiment.
 %   "restart" : continue the initial inversion from its inverse restart file (eg to do further capped batches of iterations).
 %               If no inverse restart file is found, a new inversion is started from the FA/FC files.
@@ -93,7 +93,7 @@ if ~ismember(UserVar.InitialInversion,["new","restart","skip"])
 end
 
 
-UserVar.RestartRunAfterAssimilation=true;   % this controls if the transient forward run, after assimilation period, is a restart run.
+UserVar.RestartRunAfterAssimilation=false;  % this controls if the transient forward run, after assimilation period, is a restart run.
                                             % For example if we want to restart the forward run which previously had ended within
                                             % the assimilation period, and also not to redo the assimilation period, we set: 
                                             % UserVar.Assimilation.is=false;  UserVar.RestartRunAfterAssimilation=true;

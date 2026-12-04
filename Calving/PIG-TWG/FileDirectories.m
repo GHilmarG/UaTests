@@ -37,17 +37,20 @@ elseif contains(hostname,"DESKTOP-BU2IHIR")   % home
 
 
 
-elseif contains(hostname,"C23000099")   
+elseif contains(hostname,"C23000099")   % work office (HP workstation)
 
-  
+    % (3 Dec 2026) Runs on the local disk D: ("UaRuns"), not in the Google Drive folder on E:. On E: the Google Drive client reads and
+    % uploads files while they are being written or read, and with several large runs this caused failures (a crash in the HDF5 library
+    % while saving a results file, a hanging run, and a momentarily "missing" file). Earlier runs are in
+    % E:\GoogleDriveStreamingOfficeHP\My Drive\Runs\Calving\PIG-TWG\ (same subfolders).
 
-
-    UserVar.ResultsFileDirectory="E:\GoogleDriveStreamingOfficeHP\My Drive\Runs\Calving\PIG-TWG\ResultsFiles\";
-    UserVar.InverseRestartFileDirectory="E:\GoogleDriveStreamingOfficeHP\My Drive\Runs\Calving\PIG-TWG\InverseRestartFiles\";
-    UserVar.InversionFileDirectory="E:\GoogleDriveStreamingOfficeHP\My Drive\Runs\Calving\PIG-TWG\InversionFiles\";
-    UserVar.MeshFileDirectory="E:\GoogleDriveStreamingOfficeHP\My Drive\Runs\Calving\PIG-TWG\MeshFiles\";
-    UserVar.ForwardRestartFileDirectory="E:\GoogleDriveStreamingOfficeHP\My Drive\Runs\Calving\PIG-TWG\RestartFiles\";
-    UserVar.VideoFileDirectory="E:\GoogleDriveStreamingOfficeHP\My Drive\Runs\Calving\PIG-TWG\Videos\";
+    RunDirectory="D:\Runs\Calving\PIG-TWG\";
+    UserVar.ResultsFileDirectory=RunDirectory+"ResultsFiles\";
+    UserVar.InverseRestartFileDirectory=RunDirectory+"InverseRestartFiles\";
+    UserVar.InversionFileDirectory=RunDirectory+"InversionFiles\";
+    UserVar.MeshFileDirectory=RunDirectory+"MeshFiles\";
+    UserVar.ForwardRestartFileDirectory=RunDirectory+"RestartFiles\";
+    UserVar.VideoFileDirectory=RunDirectory+"Videos\";
     UserVar.Interpolants="C:\cygwin64\home\pcnj6\Ua\Interpolants\";
 
    UserVar.ISMIP6Directory="E:\GoogleDriveStreamingOfficeHP\My Drive\ISMIP6-Forcings\";

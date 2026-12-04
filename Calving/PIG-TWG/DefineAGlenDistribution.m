@@ -13,16 +13,31 @@ if ~UserVar.AGlen.ReadFromFile
 
 else
 
-    if ~isfile(UserVar.FAFile)
-        fprintf('DefineAGlenDistribution: file not found, was expecting: %-s \n',UserVar.FAFile)
-        error("DefineAGlenDistribution:FileNotFound","Required input file not found")
-    end
-
+    % (3 Dec 2026) This is called at every run step (GetSlipperyDistribution/GetAGlenDistribution in Ua2D.m). On the Google Drive
+    % streaming drive a file can momentarily appear to be missing. If the same file is already loaded, the interpolant in memory is
+    % then used; if not, up to 5 further attempts are made (10 s apart) before stopping with an error.
+    InMemory=~isempty(FA) && ~isempty(FAFile) && FAFile==UserVar.FAFile ;
     FileInfo=dir(UserVar.FAFile);
+    if isempty(FileInfo) && ~InMemory
+        for iTry=1:5
+            pause(10)
+            FileInfo=dir(UserVar.FAFile);
+            if ~isempty(FileInfo)
+                break
+            end
+        end
+    end
 
     % Reload if nothing is in memory, if the file name has changed, or if the file has been
     % overwritten since it was loaded (FindAndCreateInterpolants rewrites FA files under the same name)
-    if isempty(FA) || isempty(FAFile) || FAFile~=UserVar.FAFile || FileInfo.datenum~=FAFileDate
+    if isempty(FileInfo)
+        if InMemory
+            fprintf('DefineAGlenDistribution: file %s not accessible at the moment, using the interpolant already in memory.\n',UserVar.FAFile)
+        else
+            fprintf('DefineAGlenDistribution: file not found, was expecting: %-s \n',UserVar.FAFile)
+            error("DefineAGlenDistribution:FileNotFound","Required input file not found")
+        end
+    elseif ~InMemory || FileInfo.datenum~=FAFileDate
 
         fprintf('DefineAGlenDistribution: loading file: %-s \n',UserVar.FAFile)
         load(UserVar.FAFile,'FA')

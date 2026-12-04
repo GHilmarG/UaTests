@@ -63,16 +63,31 @@ else
 
 
 
-    if ~isfile(UserVar.FCFile)
-        fprintf('DefineSlipperyDistribution: file not found, was expecting: %-s \n',UserVar.FCFile)
-        error("DefineSlipperyDistribution:FileNotFound","Required input file not found")
-    end
-
+    % (3 Dec 2026) This is called at every run step (GetSlipperyDistribution/GetAGlenDistribution in Ua2D.m). On the Google Drive
+    % streaming drive a file can momentarily appear to be missing. If the same file is already loaded, the interpolant in memory is
+    % then used; if not, up to 5 further attempts are made (10 s apart) before stopping with an error.
+    InMemory=~isempty(FC) && ~isempty(FCFile) && FCFile==UserVar.FCFile ;
     FileInfo=dir(UserVar.FCFile);
+    if isempty(FileInfo) && ~InMemory
+        for iTry=1:5
+            pause(10)
+            FileInfo=dir(UserVar.FCFile);
+            if ~isempty(FileInfo)
+                break
+            end
+        end
+    end
 
     % Reload if nothing is in memory, if the file name has changed, or if the file has been
     % overwritten since it was loaded (FindAndCreateInterpolants rewrites FC files under the same name)
-    if isempty(FC) || isempty(FCFile) || FCFile~=UserVar.FCFile || FileInfo.datenum~=FCFileDate
+    if isempty(FileInfo)
+        if InMemory
+            fprintf('DefineSlipperyDistribution: file %s not accessible at the moment, using the interpolant already in memory.\n',UserVar.FCFile)
+        else
+            fprintf('DefineSlipperyDistribution: file not found, was expecting: %-s \n',UserVar.FCFile)
+            error("DefineSlipperyDistribution:FileNotFound","Required input file not found")
+        end
+    elseif ~InMemory || FileInfo.datenum~=FCFileDate
 
         fprintf('DefineSlipperyDistribution: loading file: %-s \n',UserVar.FCFile)
         load(UserVar.FCFile,'FC')
