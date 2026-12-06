@@ -7,6 +7,7 @@
 function [UserVar,as,ab,dasdh,dabdh]=DefineMassBalance(UserVar,CtrlVar,MUA,F)
 
 persistent Fdh2000to2018 dhdtMeasured CurrentRunStepNumber Fas FOceanNodes0 gamma0 Fdeltbasin Ftf OceanNodes0FileSaved ResetMeltRate
+persistent FrozenOceanNodes FrozenStep FrozenTime FrozenExperiment   % (5 Dec 2026) Ocean-nodes mask kept fixed within a time step, see below
 
 % as=zeros(MUA.Nnodes,1) ;
 ab=zeros(MUA.Nnodes,1) ;
@@ -458,6 +459,30 @@ end
 
 
 %%
+%% (5 Dec 2026) With mass-balance geometry feedback, keep the Ocean-nodes mask fixed within each time step
+% With CtrlVar.MassBalanceGeometryFeedback>0, this function is called at every Newton iteration (uvhMatrixAssembly.m,
+% MassContinuityEquationAssembly.m), with the current thickness. Updating the Ocean-nodes mask there makes the residual
+% discontinuous in h (a node that goes afloat jumps from no melt to up to ~175 m/yr with lASE3), and this caused failed uvh solves
+% and time-step reductions at larger time steps (tested Dec 2026: 5 km, m=7, lASE3, dt=5: 10 failed solves in 50 years with the
+% mask updated, none with the mask kept fixed). The mask is therefore determined once per time step, at the first call of the
+% step (from Ua2D.m at the start of the step, on the geometry at the start of the step), and kept for all further calls within
+% that step (Newton iterations, line search, rescue with a reduced time step, end of step). The draft-dependent melt itself, and
+% its derivative dabdh, still follow the current geometry at every call. A node that goes afloat during a step gets melt from
+% the next step on. The step is identified by CtrlVar.CurrentRunStepNumber, CtrlVar.Experiment (the step number starts again
+% at 1 in each run) and the time of the first call (later calls of the same step are at t+dt).
+if CtrlVar.MassBalanceGeometryFeedback>0
+    NewStep=isempty(FrozenStep) || CtrlVar.CurrentRunStepNumber~=FrozenStep || string(CtrlVar.Experiment)~=FrozenExperiment ...
+        || CtrlVar.time<FrozenTime-eps || numel(FrozenOceanNodes)~=MUA.Nnodes ;
+    if NewStep
+        FrozenOceanNodes=OceanNodes ;
+        FrozenStep=CtrlVar.CurrentRunStepNumber ;
+        FrozenTime=CtrlVar.time ;
+        FrozenExperiment=string(CtrlVar.Experiment) ;
+    else
+        OceanNodes=FrozenOceanNodes ;
+    end
+end
+
 %% only apply basal melt strictly below/outside of grounding lines over nodes connected to the ocean
 ab(~OceanNodes)=0;
 dabdh(~OceanNodes)=0;

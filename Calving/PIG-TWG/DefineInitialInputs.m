@@ -392,6 +392,10 @@ CtrlVar.MassBalanceGeometryFeedback=3;   % mass balance updated in the Newton it
                                          % the start of the step (explicit in a). Tested Dec 2026: no cost, and with the steep lASE3 melt it avoids
                                          % failed uvh solves and time-step reductions at dt=2.
 
+CtrlVar.GroundingLineTransition.Rescue.MaxIncreases=1;   % (4 Dec 2026) if a uvh solve does not converge, widen the grounding-line transition only once (Ua default 5)
+                                                         % and then reduce the time step. In the 5 km lASE3 runs further widenings did not help, whereas
+                                                         % reducing dt did; the successful widenings needed only one attempt.
+
 CtrlVar.PlotWaitBar=false;
 
 %% use pardiso solver and compiled
@@ -399,7 +403,9 @@ CtrlVar.LinearSolver.Type="PARDISO";   % "MATLAB": decomposition/mldivide (UMFPA
 
 CtrlVar.uvMatrixAssembly.CompiledKernel=true;
 CtrlVar.uvhMatrixAssembly.CompiledKernel=true;
-CtrlVar.hMatrixAssembly.CompiledKernel=true;
+CtrlVar.hMatrixAssembly.CompiledKernel=true; 
+CtrlVar.InverseMatrixAssembly.CompiledKernel=true;
+
 CtrlVar.Parallel.uvAssembly.spmd.isOn=false; % the compiled assembly is parallel already
 CtrlVar.Parallel.uvhAssembly.spmd.isOn=false;
 

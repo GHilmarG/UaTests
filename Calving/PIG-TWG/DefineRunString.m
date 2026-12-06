@@ -192,11 +192,14 @@ RunString="ES10km-uvh-Meas-uv-dhdt-Tri3-SlidWeertman-n3-m7-MRl3-IOR-P-BCVel-TM0k
 
 RunString="ES5km-uvh-Meas-uv-dhdt-Tri3-SlidWeertman-n3-m7-MRl3-IOR-P-BCVel-TM0k2-Ca1-Cs100000-Aa1-As100000-VelITS120-BM3-SMB_RACHMO2k3_2km-" ; 
 RunString="ES5km-uvh-Meas-uv-dhdt-Tri3-SlidWeertman-MRl3-IOR-P-BCVel-TM0k2-Ca1-Cs100000-Aa1-As100000-VelITS120-BM3-SMB_RACHMO2k3_2km-" ; 
-RunString="ES5km-uvh-Meas-uv-dhdt-Tri3-SlidWeertman-MRlASE3-IOR-P-BCVel-TM0k2-Ca1-Cs100000-Aa1-As100000-VelITS120-BM3-SMB_RACHMO2k3_2km-" ; 
+RunString="ES5km-uvh-Meas-uv-dhdt-Tri3-SlidWeertman-MRlASE3-IOR-P-BCVel-TM0k2-Ca1-Cs100000-Aa1-As100000-VelITS120-BM3-SMB_RACHMO2k3_2km-" ; % collapse of Thwaites, this might be a good candidate for reversibility experiments
 
 
 % RunString="ES10km-uvh-Meas-uv-dhdt-Tri3-SlidWeertman-n3-m7-MRl3-IOR-P-BCVel-TM0k2-Ca1-Cs100000-Aa1-As100000-VelITS120-BM3-SMB_RACHMO2k3_2km-" ; 
 % RunString="ES10km-uvh-Meas-uv-dhdt-Tri3-SlidWeertman-MRl3-IOR-P-BCVel-TM0k2-Ca1-Cs100000-Aa1-As100000-VelITS120-BM3-SMB_RACHMO2k3_2km-" ; 
-RunString="ES10km-uvh-Meas-uv-dhdt-Tri3-SlidWeertman-MRlASE3-IOR-P-BCVel-TM0k2-Ca1-Cs100000-Aa1-As100000-VelITS120-BM3-SMB_RACHMO2k3_2km-" ; 
+% RunString="ES10km-uvh-Meas-uv-dhdt-Tri3-SlidWeertman-MRlASE3-IOR-P-BCVel-TM0k2-Ca1-Cs100000-Aa1-As100000-VelITS120-BM3-SMB_RACHMO2k3_2km-" ; 
 
+%RunString="ES5km-uvh-Meas-uv-dhdt-Tri3-SlidWeertman-n3-m7-MRlASE3-IOR-P-BCVel-TM0k2-Ca1-Cs100000-Aa1-As100000-VelITS120-BM3-SMB_RACHMO2k3_2km-" ; 
+RunString="ES2k5km-uvh-Meas-uv-dhdt-Tri3-SlidWeertman-MRlASE3-IOR-P-BCVel-TM0k2-Ca1-Cs100000-Aa1-As100000-VelITS120-BM3-SMB_RACHMO2k3_2km-" ;  % no collapse...! argh!
+RunString="ES2k5km-uvh-Meas-uv-dhdt-Tri3-SlidWeertman-n3-m7-MRlASE3-IOR-P-BCVel-TM0k2-Ca1-Cs100000-Aa1-As100000-VelITS120-BM3-SMB_RACHMO2k3_2km-" ;  % 
 end
