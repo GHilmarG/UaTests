@@ -493,36 +493,20 @@ dabdh(~OceanNodes)=0;
 %   north: x < -1700 km (a band about 36 km wide along the boundary at x=-1736 km)
 %   west : within 50 km of the boundary segment from (-1604.4,-725.3) km to (-1012.6,-639.3) km
 % This also removes the melt from the parts of the Dotson/Crosson ice shelves within the west band (accepted).
-% (Frictional melt, aw, below is not affected.)
+% (The basal melt due to frictional heating is calculated by Ua, see CtrlVar.BasalFrictionalMelt in DefineInitialInputs.m.)
 NoMeltNorth=F.x<-1700e3;
 NoMeltWest=DistanceToLineSegment2([F.x F.y],[-1604.4e3 -725.3e3],[-1012.6e3 -639.3e3],50e3);
 NoMelt=NoMeltNorth | NoMeltWest;
 ab(NoMelt)=0;
 dabdh(NoMelt)=0;
 %% Basal melting due to frictional heating
-
-
-[tbx,tby] = CalcBasalTraction(CtrlVar,UserVar,MUA,F,CalcNodalValues=true,CalcIntegrationPointValues=false) ;
-
-
-% cbar=UaPlots(CtrlVar,MUA,F,tb,FigureTitle="taub");
-% title(cbar,"(kPa)",Interpreter="latex")
-% clim([0 1000])
-
-
-% Pa = J/m^3
 %
-%
-L=334e3 ; % J/kg
-rho=1000;
+% (7 Dec 2026) No longer calculated here. The frictional melt a_w is now calculated by Ua itself (CtrlVar.BasalFrictionalMelt.isOn=true,
+% set in DefineInitialInputs.m): in the uvh solver at the integration points with its exact derivatives with respect to u, v and h (so that
+% the Newton iteration converges quadratically, without the freezing within a time step used here before), and in the inverse problem with
+% dh/dt data (including its dependence on C and B). The melt is ice equivalent (divided by the ice density; here it was divided by
+% 1000). F.aw gives the nodal values for output. The previous code is in UaCheck\backup_PIGTWG_FM\DefineMassBalance.m.
 
-if isempty(tbx)  % it is possible that velocities have yet to be calculated
-    aw=0;
-else
-    aw=1000*(F.ub.*tbx+F.vb.*tby)/(L*rho) ; % multiplying with 1000 to get Joules
-end
-
-ab=ab-aw ;
 
 
 

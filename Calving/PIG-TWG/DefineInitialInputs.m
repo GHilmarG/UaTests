@@ -388,6 +388,10 @@ CtrlVar.Inverse.HVP.Type="-full-";  % Full Hessian in the Hessian-vector product
                                     % converging, whereas with the full Hessian they converge fully (tested Dec 2026, 10 km, m=3 and m=7).
 
 CtrlVar.MassBalanceGeometryFeedback=3;   % mass balance updated in the Newton iterations (with the current thickness), and da/dh included in the Jacobian.
+% (7 Dec 2026) Basal melt due to frictional heating, calculated by Ua (previously in DefineMassBalance.m): included in the uvh solver
+% with its exact derivatives (also in the compiled uvh kernel), and in the inverse problem with dh/dt data. Ice-equivalent melt; nodal
+% values in F.aw. Defaults: LatentHeat=3.34e5 J/kg, StressToPa=1000 (stresses in kPa), Fraction=1.
+CtrlVar.BasalFrictionalMelt.isOn=true;
                                          % Without it (0, the Ua default) the mass balance is evaluated once per time step, on the geometry at
                                          % the start of the step (explicit in a). Tested Dec 2026: no cost, and with the steep lASE3 melt it avoids
                                          % failed uvh solves and time-step reductions at dt=2.

@@ -18,7 +18,7 @@ arguments
 
 end
 
-%%  Here I am assuming we have files with the current grounding lines and calving fronts of of Antarctia
+%%  Here I am assuming we have files with the current grounding lines and calving fronts of of Antarctica
 
 
 load("GroundingLineForAntarcticaBasedOnBedmachine.mat","xGL","yGL") ;
@@ -37,7 +37,7 @@ elseif contains(options.CalvingFront,"-BMGL-")  % Initial calving front will be 
 
 
 
-    % Now do we want all the Bedmachine groundign lines to be calving fronts?
+    % Now do we want all the Bedmachine grounding lines to be calving fronts?
     % This would potentially create calving fronts upstream of the main grounding line, and all nunataks would become calving
     % fronts.
     %

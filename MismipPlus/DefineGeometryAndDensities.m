@@ -5,7 +5,7 @@ function  [UserVar,s,b,S,B,rho,rhow,g]=DefineGeometryAndDensities(UserVar,CtrlVa
 %
 % Defines model geometry and ice densities
 %
-%   [UserVar,s,b,S,B,rho,rhow,g]=DefineGeometryAndDensities(UserVar,CtrlVar,MUA,F,FieldsToBeDefined)
+%  [UserVar,s,b,S,B,alpha]=DefineGeometry(UserVar,CtrlVar,MUA,time,FieldsToBeDefined)
 %
 % FieldsToBeDefined is a string indicating which return values are required. For
 % example if
@@ -25,21 +25,17 @@ function  [UserVar,s,b,S,B,rho,rhow,g]=DefineGeometryAndDensities(UserVar,CtrlVa
 %
 % As in all other calls:
 %
-%  F.s       : is upper ice surface
-%  F.b       : lower ice surface
-%  F.B       : bedrock
-%  F.S       : ocean surface
-%  F.rhow    :  ocean density (scalar variable)
-%  F.rho     :  ice density (nodal variable)
-%  F.g       :  gravitational acceleration
-%  F.x       : x nodal coordinates 
-%  F.y       : y nodal coordinates 
-%  F.time    : time (i.e. model time)
-%  F.GF      : The nodal grounded/floating mask (has other subfields)
+%  s           is upper ice surface
+%  b           is lower ice surface
+%  B           is bedrock
+%  S           is ocean surface
 %
-% These fields need to be returned at the nodal coordinates. 
-% 
-% The nodal x and y coordinates are also stored in MUA.coordinates in addition to F.x and F.y.
+%   rhow    :  ocean density (scalar variable)
+%   rho     :  ice density (nodal variable)
+%   g       :  gravitational acceleration
+%
+% These fields need to be returned at the nodal coordinates. The nodal
+% x and y coordinates are stored in MUA.coordinates, and also in F as F.x and F.y
 %
 %%
 

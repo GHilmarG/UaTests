@@ -150,9 +150,7 @@ else
     CtrlVar.LevelSetMethodStripWidth=50e3;
 end
 
-%% kH  : kH value
 
-%CtrlVar.kH=str2double(extractBetween(UserVar.RunType,"-kH","-"))/1000;
 
 %% -P- / -C-  : Level set is prescribed as (P) opposed to evolved (C)
 
