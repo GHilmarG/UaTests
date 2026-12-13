@@ -75,7 +75,7 @@ SearchString=replace(SearchString,"2.5","2k5");
 SearchString=replace(SearchString,"ES","");  % for some reason the output files were named with ES missing
 
 % Search for output files as some time interval
-TimeInterval=10 ;
+TimeInterval=100 ;
 
 switch TimeInterval
     case 1

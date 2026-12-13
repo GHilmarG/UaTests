@@ -4,8 +4,6 @@
 
 
 
-
-
 function [UserVar,RunInfo,F,l,EleSizeDesired,ElementsToBeRefined,ElementsToBeCoarsened]=...
     DefineDesiredEleSize(UserVar,RunInfo,CtrlVar,MUA,BCs,F,l,x,y,EleSizeDesired,ElementsToBeRefined,ElementsToBeCoarsened,NodalErrorIndicators)
 
@@ -107,63 +105,7 @@ function [UserVar,RunInfo,F,l,EleSizeDesired,ElementsToBeRefined,ElementsToBeCoa
 % 
 % 
 %%
-
-if F.solution ~= "-uv-" &&  F.solution ~= "-uvh-"
-
-
-    [UserVar,RunInfo,F,l]= uv(UserVar,RunInfo,CtrlVar,MUA,BCs,F,l);
-
-end
-
-R=ElementErrorEstimator(CtrlVar,MUA,F);
  
-UaPlots(CtrlVar,MUA,F,R,PlotUnderMesh=true,FigureTitle="ElementErrorEstimator");
-
-% set(gca,'ColorScale','log') 
-title(sprintf("max(R)=%g",max(R)))
-
-Rcrit=10e3;
-
-iR=R>Rcrit; 
-
-% If there are other mesh-refinement criteria being applied, then some elements may have been marked for coarsening.
-% Therefore make sure that the elements marked for refinement are also not marked for coarsening:
-%
-%   ElementsToBeRefined(iR)=true ; 
-%   ElementsToBeCoarsened(iR)=false;
-%
-% And if all other previous mesh refinement options should be discarded, reset as follows;
-
-ElementsToBeRefined=iR ; 
-ElementsToBeCoarsened=false(MUA.Nele,1);
-
-fprintf("DefineDesiredEleSizes: Refine %i \t Coarsen %i \n",numel(find((ElementsToBeRefined))),numel(find((ElementsToBeCoarsened))))
-
  
-%% Plots: 
-UaPlots(CtrlVar,MUA,F,R,PlotUnderMesh=true,FigureTitle="ElementErrorEstimator");
-% set(gca,'ColorScale','log') 
-title(sprintf("max(R)=%g",max(R)))
-
-
-figMesh=FindOrCreateFigure("Elements to be refined") ; clf(figMesh) 
-CtrlVar.MarkElements=false;
-PlotMuaMesh(CtrlVar,MUA);  hold on ; 
-CtrlVar.MarkElements=true;
-PlotMuaMesh(CtrlVar,MUA,ElementsToBeRefined,"r")
-
-FindOrCreateFigure("Elements to be coarsened")
-CtrlVar.MarkElements=false;
-PlotMuaMesh(CtrlVar,MUA);  hold on ;  
-CtrlVar.MarkElements=true;
-PlotMuaMesh(CtrlVar,MUA,ElementsToBeCoarsened,"b")
-
-FindOrCreateFigure("R histogram") ; 
-HI=histogram(R) ; title("Histogram of the recovery-based error estimator ($R$)",interpreter="latex") ; 
-xlabel("$R$",Interpreter="latex")
-ylabel("Percentage of elements",Interpreter="latex")
-HI.Normalization="percentage";
-hold on ; xline(Rcrit,color="r",LineWidth=2)
-%%
+    
 end
-

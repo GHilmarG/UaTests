@@ -41,10 +41,31 @@ UserVar.RunStartYear=UserVar.Assimilation.tEnd ;    % I don't really need this R
 % and I always must make sure that the RunStartYear
 % is that of the end of the assimilation/period
 
-UserVar.RunEndYear=2500;
+UserVar.RunEndYear=6000;
+
+%% Number of relaxation cycles (forward run of 1 year followed by a re-inversion) in the assimilation phase
+%
+% Given in the RunString as "-Cyc<N>-", for example "-Cyc0-" (no relaxation cycles: the forward run starts directly after the
+% initial inversion at t=tStart) or "-Cyc3-". The end of the assimilation phase, and the start of the forward run, are then
+% tEnd=tStart+N. If not given in the RunString, the values set above are used (here tEnd-tStart=5 cycles).
+%
+% (Do not use a tag starting with -R for this, as -R in the RunString indicates a reversibility experiment.)
+%
+CycTok=regexp(RunString,"-Cyc(\d+)-","tokens","once");
+
+if ~isempty(CycTok)
+    UserVar.Assimilation.nCycles=str2double(CycTok{1});
+    UserVar.Assimilation.tEnd=UserVar.Assimilation.tStart+UserVar.Assimilation.nCycles;
+    UserVar.RunStartYear=UserVar.Assimilation.tEnd;
+else
+    UserVar.Assimilation.nCycles=UserVar.Assimilation.tEnd-UserVar.Assimilation.tStart;
+end
+
+fprintf("driverISMIP6: %i relaxation cycles, assimilation phase from t=%g to t=%g, forward run from t=%g to t=%g \n",...
+    UserVar.Assimilation.nCycles,UserVar.Assimilation.tStart,UserVar.Assimilation.tEnd,UserVar.RunStartYear,UserVar.RunEndYear)
 
 
-UserVar.Assimilation.is=true;        % This is a flag to do (true) or to bypass (false) the assimilation/relaxation phase done from tStart to tEnd (i.e. here from year 2015 to 2020)
+UserVar.Assimilation.is=true;         % This is a flag to do (true) or to bypass (false) the assimilation/relaxation phase done from tStart to tEnd (i.e. here from year 2015 to 2020)
 % Bypassing (false) the relaxation phase will only work if the assimilation/relaxation has already been performed previously and all the related files exists.
 %
 % To bypass the (transient) initialization phase, set this flag to false.
@@ -55,26 +76,37 @@ UserVar.Assimilation.is=true;        % This is a flag to do (true) or to bypass 
 % to true if a restart file is found.
 %
 
-UserVar.Inverse.Iterations=200;      % This is the number if inversion iteration in each re-initialization step. (The very first inversion was done using
-% repeatedly and for a larger number of iterations.)
+UserVar.Inverse.Iterations=200;         % number of inverse iterations in each re-inversion during the assimilation period
+UserVar.Inverse.InitialIterations=500; % number of inverse iterations in the initial inversion at t=tStart (see UserVar.InitialInversion).
+                                        % If not converged, continue in further batches using UserVar.InitialInversion="restart".
 
 
-InverseRunAtStart=false ;  % This can be set to false, if there is an inverse restart file available for the VERY FIRST PHASE of the assimilation
-% (Here this is the typical case, i.e. set to false, as long inversion was done initially for the start time=2015).
-%
-% Must the true if starting a brand new experiment.
+UserVar.InitialInversion="new";   % How to do the very first inversion at the start of the assimilation period (t=tStart):
+%   "new"     : new inversion, starting from the FA/FC files. Must be used when starting a brand new experiment.
+%   "restart" : continue the initial inversion from its inverse restart file (eg to do further capped batches of iterations).
+%               If no inverse restart file is found, a new inversion is started from the FA/FC files.
+%   "skip"    : no initial inversion; the assimilation starts directly with the first forward run, using the existing
+%               initial inverse restart file and/or FA/FC files.
 
-% Example:
-%
-%
-%
+if ~ismember(UserVar.InitialInversion,["new","restart","skip"])
+    error("driverISMIP6:InitialInversion","UserVar.InitialInversion must be ""new"", ""restart"" or ""skip"", not ""%s"". ",UserVar.InitialInversion)
+end
 
 
+UserVar.RestartRunAfterAssimilation=false;  % this controls if the transient forward run, after assimilation period, is a restart run.
+                                            % For example if we want to restart the forward run which previously had ended within
+                                            % the assimilation period, and also not to redo the assimilation period, we set: 
+                                            % UserVar.Assimilation.is=false;  UserVar.RestartRunAfterAssimilation=true;
+
+if UserVar.Assimilation.is &&  UserVar.RestartRunAfterAssimilation
+    fprintf("\n\n\n Here the assimilation phase is enabled and the forward run restart option after the assimilation phase is on. \n  ")
+    fprintf(" This is a bit odd combination because the forward run might start well after the assimilation period and not use its results. \n \n")
+end
 
 if contains(RunString,"-R")  % this is a reversibility experiment
 
     UserVar.Assimilation.is=false;
-    InverseRunAtStart=false  ;
+    UserVar.InitialInversion="skip";
 end
 
 %% -]
@@ -92,16 +124,15 @@ if UserVar.Assimilation.is
 
     %% 1) Initial inverse run
 
-    if InverseRunAtStart
-        %% First INVERSE run,
+    if UserVar.InitialInversion~="skip"
+        %% First INVERSE run, using UserVar.Inverse.InitialIterations iterations.
+        % A modified copy of UserVar is used, so that UserVar.Inverse.Iterations for the re-inversions is not changed.
 
-        UserVar.RunType="-IR-"+RunString ;
-        CtrlVar.Restart=0;  % Here forcing this NOT to be a restart inverse run. I need this if I have changed data sets such as Bedmachine,
-        CtrlVar.Restart=1;  % Only use the inverse restart option if geometry has not been changed
-        % if this change is not reflected in the name of the restart file
+        UserVarInitial=UserVar;
+        UserVarInitial.Inverse.Iterations=UserVar.Inverse.InitialIterations;
+        UserVarInitial.RunType="-IR-"+RunString ;
 
-        Ua(UserVar,CtrlVar) ;
-
+        Ua(UserVarInitial) ;
 
     end
 
@@ -127,7 +158,7 @@ if UserVar.Assimilation.is
 
         UserVar.RunType=sprintf("-IR%ito%i-",from,to)+RunString ;
         Ua(UserVar)
-        close all
+       
 
     end
 

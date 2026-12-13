@@ -59,6 +59,45 @@ end
 
 UserVar.VelDataSet=extractBetween(UserVar.RunType,"-Vel","-") ;
 
+%% Flow-law exponent n and sliding-law exponent m
+%
+% Given in the RunType as, for example, "-n3-m7-". Non-integer values are written with k for the decimal point, eg "-m3k5-" for m=3.5.
+% If not given, n=3 and m=3 are used.
+%
+% If n and/or m are given in the RunType, UserVar.nmTag (eg "-n3-m7") is added to the names of the files of the initial inversion
+% (InverseRestartFile, FA, FC), so that these are not mixed up with files from runs using other values of n and m.
+%
+nTok=regexp(UserVar.RunType,"-n(\d+(?:k\d+)?)-","tokens","once");
+mTok=regexp(UserVar.RunType,"-m(\d+(?:k\d+)?)-","tokens","once");
+
+if isempty(nTok)
+    nString="3";
+else
+    nString=string(nTok{1});
+end
+
+if isempty(mTok)
+    mString="3";
+else
+    mString=string(mTok{1});
+end
+
+UserVar.n=str2double(replace(nString,"k","."));
+UserVar.m=str2double(replace(mString,"k","."));
+
+if isnan(UserVar.n) || UserVar.n<=0 || isnan(UserVar.m) || UserVar.m<=0
+    error("ParseRunTypeString:nm","Could not determine valid n and m from RunType %s",UserVar.RunType)
+end
+
+if isempty(nTok) && isempty(mTok)
+    UserVar.nmTag="";
+else
+    UserVar.nmTag="-n"+nString+"-m"+mString;
+end
+
+fprintf("ParseRunTypeString: n=%g, m=%g \n",UserVar.n,UserVar.m)
+
+
 %% from to : start and end times of run
 
 
@@ -79,7 +118,9 @@ UserVar.from=from;
 UserVar.to=to;
 
 %% ??km : mesh resolution and input file with initial mesh
-UserVar.MeshResolution=1000*str2double(extractBetween(UserVar.RunType,"-ES","km-"));
+
+UserVar.MeshResolution=1000*str2double(replace(extractBetween(UserVar.RunType,"-ES","km-"),"k","."));
+
 
 UserVar.RunType=replace(UserVar.RunType,"-ES","-") ;
 CtrlVar.MeshSize=UserVar.MeshResolution ;
@@ -109,9 +150,7 @@ else
     CtrlVar.LevelSetMethodStripWidth=50e3;
 end
 
-%% kH  : kH value
 
-CtrlVar.kH=str2double(extractBetween(UserVar.RunType,"-kH","-"))/1000;
 
 %% -P- / -C-  : Level set is prescribed as (P) opposed to evolved (C)
 
@@ -260,7 +299,9 @@ end
 
 %%
 
-if contains(UserVar.RunType,"-uvdhdt-")
+
+
+if contains(UserVar.RunType,"-Meas-uv-dhdt-")
     CtrlVar.Inverse.Measurements="-uv-dhdt-" ;  % {'-uv-,'-uv-dhdt-','-dhdt-'}
 else
     CtrlVar.Inverse.Measurements="-uv-" ;  % {'-uv-,'-uv-dhdt-','-dhdt-'}  %check if this is not in conflict with -uv-h- semi-implicit option
@@ -291,7 +332,10 @@ if isnan(UserVar.from) || (contains(UserVar.RunType,"-FR") && UserVar.from == Us
         +"-Cs"+num2str(CtrlVar.Inverse.Regularize.logC.gs)...
         +"-Aa"+num2str(CtrlVar.Inverse.Regularize.logAGlen.ga)...
         +"-As"+num2str(CtrlVar.Inverse.Regularize.logAGlen.gs)...
-        +"-"+num2str(UserVar.MeshResolution/1000)+"km";
+        +"-"+replace(num2str(UserVar.MeshResolution/1000)+"km",".","k");
+
+    % Add n and m to the file names of the initial inversion (only if given in the RunType, so that the names of earlier runs are unchanged)
+    InvRestartFile=InvRestartFile+UserVar.nmTag;
 
     if contains(UserVar.RunType,"-Alim-")
         InvRestartFile=InvRestartFile+"-Alim-";
@@ -301,13 +345,7 @@ if isnan(UserVar.from) || (contains(UserVar.RunType,"-FR") && UserVar.from == Us
         InvRestartFile=InvRestartFile+"-Clim-";
     end
 
-    if contains(UserVar.RunType,"-uvdhdt-")
-        InvRestartFile=InvRestartFile+"-uvdhdt-";
-    end
-
-    if contains(UserVar.RunType,"-uvGroup-")
-        InvRestartFile=InvRestartFile+"-uvGroup-";
-    end
+  
 
     if contains(UserVar.RunType,"-2024-")
         InvRestartFile=InvRestartFile+"-2024-";
@@ -357,7 +395,7 @@ elseif from >= UserVar.Assimilation.tEnd  % after assimilation period
 
     if CtrlVar.InverseRun
         fprintf("Inverse run after the assimilation period. \n")
-        error(" something wrong, there should be on inverse run after the end of a assimilation/relaxation period.")
+        error(" something wrong, there should be no inverse run after the end of a assimilation/relaxation period.")
     else
         fprintf("Forward run after the assimilation period. \n")
         InvRestartFile=replaceBetween(InvRestartFile,"FR","-","IR-at"+num2str(UserVar.Assimilation.tEnd)+"-",Boundaries="inclusive");
