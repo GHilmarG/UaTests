@@ -65,6 +65,13 @@ if contains(plots,'-save-')
         fprintf(' Saving data in %s \n',FileName)
 
 
+        % (4 Dec 2026) The assembly patterns and the mass and stiffness matrices are not saved (ReduceMUA.m). This reduces the size of the
+        % results files by about a factor of 6. They can be recalculated after loading with MUA=UpdateMUA(CtrlVar,MUA).
+        MUAfull=MUA ;
+        if exist("ReduceMUA","file")
+            MUA=ReduceMUA(MUA) ;
+        end
+
         isSaved=false;
 
         while ~isSaved
@@ -83,6 +90,7 @@ if contains(plots,'-save-')
             end
 
         end
+        MUA=MUAfull ;
 
 
 

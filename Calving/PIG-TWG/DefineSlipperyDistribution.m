@@ -1,11 +1,11 @@
 function [UserVar,C,m,q,muk,V0]=DefineSlipperyDistribution(UserVar,CtrlVar,MUA,F)
 
-persistent FC FCFile
+persistent FC FCFile FCFileDate
 
 
 q=3 ; 
 muk=0.5 ; 
-m=3; 
+m=UserVar.m;  % sliding-law exponent, set in ParseRunTypeString.m (default 3)
 V0=300;
 
 
@@ -53,47 +53,63 @@ if ~UserVar.Slipperiness.ReadFromFile
         C=C0 ; 
     
         otherwise
-            
-            error(' case not found')
-        
-    end
-        
-    
-else
-    
-    % is is possible that the FC interpolant is still in memory from a previous 
-    % case, but that the name of the FC file may have changed
-    if isempty(FC) || isempty(FCFile)  || (FCFile~=UserVar.FCFile)
-        
-        FCFile=UserVar.FCFile; 
 
-        if isfile(UserVar.FCFile)  || isfile(UserVar.FCFile+".mat")
-            fprintf('DefineSlipperyDistribution: loading file: %-s \n',UserVar.FCFile)
-            load(UserVar.FCFile,'FC')
-            fprintf(' done \n')
+            error(' case not found')
+
+    end
+
+
+else
+
+
+
+    % (3 Dec 2026) This is called at every run step (GetSlipperyDistribution/GetAGlenDistribution in Ua2D.m). On the Google Drive
+    % streaming drive a file can momentarily appear to be missing. If the same file is already loaded, the interpolant in memory is
+    % then used; if not, up to 5 further attempts are made (10 s apart) before stopping with an error.
+    InMemory=~isempty(FC) && ~isempty(FCFile) && FCFile==UserVar.FCFile ;
+    FileInfo=dir(UserVar.FCFile);
+    if isempty(FileInfo) && ~InMemory
+        for iTry=1:5
+            pause(10)
+            FileInfo=dir(UserVar.FCFile);
+            if ~isempty(FileInfo)
+                break
+            end
+        end
+    end
+
+    % Reload if nothing is in memory, if the file name has changed, or if the file has been
+    % overwritten since it was loaded (FindAndCreateInterpolants rewrites FC files under the same name)
+    if isempty(FileInfo)
+        if InMemory
+            fprintf('DefineSlipperyDistribution: file %s not accessible at the moment, using the interpolant already in memory.\n',UserVar.FCFile)
         else
             fprintf('DefineSlipperyDistribution: file not found, was expecting: %-s \n',UserVar.FCFile)
             error("DefineSlipperyDistribution:FileNotFound","Required input file not found")
-            % create a FC file
-            %load('C-Estimate.mat','C','xC','yC')
-            %FC=scatteredInterpolant(xC,yC,C); 
-           % save(UserVar.CFile,'FC')
         end
+    elseif ~InMemory || FileInfo.datenum~=FCFileDate
+
+        fprintf('DefineSlipperyDistribution: loading file: %-s \n',UserVar.FCFile)
+        load(UserVar.FCFile,'FC')
+        FCFile=UserVar.FCFile;
+        FCFileDate=FileInfo.datenum;
+
     end
-    
+
+
     C=FC(MUA.coordinates(:,1),MUA.coordinates(:,2));
-    m=3;
-    
-   % Testing
-   % if contains(UserVar.RunType,"-Clim-")
-   % 
-   %     CminFloating=1e-2; 
-   %     I=F.GF.node<0.5 & C < CminFloating ; 
-   % 
-   %     C(I)=CminFloating;
-   % 
-   % end
+    m=UserVar.m;
+
+    % Testing
+    % if contains(UserVar.RunType,"-Clim-")
+    %
+    %     CminFloating=1e-2;
+    %     I=F.GF.node<0.5 & C < CminFloating ;
+    %
+    %     C(I)=CminFloating;
+    %
+    % end
 
 
-    
+
 end
